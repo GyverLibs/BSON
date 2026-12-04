@@ -101,10 +101,11 @@ class BSONV {
     // добавить uint
     void addUint(const void* p, uint8_t size, bool negative = false) {
         const uint8_t* b = (const uint8_t*)p;
+        if (!p) size = 0;
 
-        while (size && b && !b[size - 1]) --size;
+        while (size && !b[size - 1]) --size;
 
-        if (!size || !b) {
+        if (!size) {
             addZero();
         } else if (!negative && size == 1 && *b < _BS_INT_SMALL) {
             _push(_BS_INT | _BS_INT_SMALL | *b);
@@ -220,7 +221,7 @@ class BSONV {
         if (str) write(str, len, pgm);
     }
     void addStr(char* str) { addStr((const char*)str); }
-    void addStr(const char* str) { addStr(str, strlen(str)); }
+    void addStr(const char* str) { addStr(str, str ? strlen(str) : 0); }
 
     BSON_MAKE_ADD(char*, addStr)
     BSON_MAKE_ADD(const char*, addStr)
