@@ -66,7 +66,7 @@ class BSONV {
         _push(_BS_SUBT | _BS_BOOL | b);
     }
     void addBool(const void* b) {
-        addBool(*(const uint8_t*)b != 0);
+        addBool(b && *(const uint8_t*)b != 0);
     }
 
     BSON_MAKE_ADD(bool, addBool)
@@ -79,7 +79,7 @@ class BSONV {
 
     // добавить int
     void addInt(const void* p, uint8_t size) {
-        if (!size || size > 8) {
+        if (!size || size > 8 || !p) {
             addZero();
             return;
         }
@@ -102,9 +102,9 @@ class BSONV {
     void addUint(const void* p, uint8_t size, bool negative = false) {
         const uint8_t* b = (const uint8_t*)p;
 
-        while (size && !b[size - 1]) --size;
+        while (size && b && !b[size - 1]) --size;
 
-        if (!size) {
+        if (!size || !b) {
             addZero();
         } else if (!negative && size == 1 && *b < _BS_INT_SMALL) {
             _push(_BS_INT | _BS_INT_SMALL | *b);
@@ -139,6 +139,10 @@ class BSONV {
     // ============== val float ==============
     // добавить float
     void addFloat(const void* p) {
+        if (!p) {
+            addZero();
+            return;
+        }
         _push(_BS_SUBT | _BS_FLOAT);
         write(p, _BS_FLOAT_SIZE);
 
@@ -185,8 +189,8 @@ class BSONV {
 
     // добавить бинарные данные
     void addBin(const void* data, uint32_t size, bool pgm = false) {
-        beginBin(size);
-        write(data, size, pgm);
+        beginBin(data ? size : 0);
+        if (data) write(data, size, pgm);
     }
     template <typename T>
     void addBin(const T& data) {
@@ -212,8 +216,8 @@ class BSONV {
     // добавить строку. Обрежется по макс. размеру
     void addStr(const void* str, size_t len, bool pgm = false) {
         if (len > _BS_MAX_EXT_LEN) len = _BS_MAX_EXT_LEN;
-        _addExt(_BS_STR, len);
-        write(str, len, pgm);
+        _addExt(_BS_STR, str ? len : 0);
+        if (str) write(str, len, pgm);
     }
     void addStr(char* str) { addStr((const char*)str); }
     void addStr(const char* str) { addStr(str, strlen(str)); }
@@ -244,13 +248,12 @@ class BSONV {
         }
     }
 
-    // ============== private ==============
-   protected:
     // void write(const void* data, size_t len, bool pgm = false) {
     //     static_cast<Stack*>(this)->write((const uint8_t*)data, len, pgm);
     // }
     virtual size_t write(const void* data, size_t len, bool pgm = false) = 0;
 
+    // ============== private ==============
    private:
     void _push(uint8_t b) {
         write(&b, 1);
