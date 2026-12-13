@@ -176,9 +176,9 @@ class BSONV {
         _push(_BS_SUBT | _BS_NULL);
     }
 
-    void operator=(nullptr_t) { addNull(); }
-    void operator+=(nullptr_t) { addNull(); }
-    void add(nullptr_t) { return addNull(); }
+    void operator=(decltype(nullptr)) { addNull(); }
+    void operator+=(decltype(nullptr)) { addNull(); }
+    void add(decltype(nullptr)) { return addNull(); }
 
     // ============== val bin ==============
     // начать бинарные данные, затем вручную write(data, size, pgm)
