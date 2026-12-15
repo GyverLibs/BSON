@@ -1,5 +1,10 @@
 #pragma once
 #include <stddef.h>
+#include <string.h>
+
+#ifdef ARDUINO
+#include <Arduino.h>
+#endif
 
 #include "./core/macro.h"
 

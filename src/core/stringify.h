@@ -5,6 +5,7 @@
 #include "./parser.h"
 
 #ifdef ARDUINO
+#include <Arduino.h>
 
 class BSStringify : public BSParser {
    public:
